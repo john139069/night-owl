@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <base href="/night-owl/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="夜貓子 Night Owl — 大中華夜場玩家平台，涵蓋 KTV、酒吧、按摩、私影、地陪、檯球陪打與今晚組局。">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#09090D">
+
+  <!-- iOS & Android PWA meta tags -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="夜貓子">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>夜貓子 Night Owl</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #09090D;
+      color: #F6F4EF;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Helvetica Neue", sans-serif;
+      overflow: hidden;
+    }
+    #night-owl-splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: radial-gradient(circle at 50% 35%, #1E202D 0%, #09090D 70%);
+      z-index: 9999;
+      transition: opacity 0.3s ease;
+    }
+    #night-owl-splash img {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      box-shadow: 0 12px 32px rgba(216, 180, 103, 0.22);
+    }
+    #night-owl-splash .brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #D8B467;
+    }
+    #night-owl-splash .hint {
+      font-size: 12px;
+      color: #9A98A6;
+    }
+    #night-owl-splash .ring {
+      width: 22px;
+      height: 22px;
+      border: 2px solid rgba(216, 180, 103, 0.25);
+      border-top-color: #D8B467;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Smart WeChat / iOS Safari / Android Chrome PWA Install Bar */
+    #pwa-install-banner {
+      display: none;
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: max(76px, calc(env(safe-area-inset-bottom) + 68px));
+      z-index: 9998;
+      background: rgba(20, 21, 30, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(216, 180, 103, 0.55);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      align-items: center;
+      gap: 10px;
+    }
+    #pwa-install-banner.wechat-top {
+      bottom: auto;
+      top: max(12px, env(safe-area-inset-top));
+    }
+    #pwa-install-banner img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    #pwa-install-banner .pwa-copy {
+      flex: 1;
+      min-width: 0;
+    }
+    #pwa-install-banner .pwa-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #D8B467;
+      margin-bottom: 2px;
+    }
+    #pwa-install-banner .pwa-desc {
+      font-size: 11.5px;
+      color: #E2E0EA;
+      line-height: 1.35;
+    }
+    #pwa-install-action {
+      display: none;
+      background: #D8B467;
+      color: #1A1407;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    #pwa-install-close {
+      background: transparent;
+      color: #A0A3B5;
+      border: none;
+      font-size: 18px;
+      line-height: 1;
+      padding: 4px 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="night-owl-splash">
+    <img src="icons/Icon-192.png" alt="夜貓子 Night Owl" />
+    <div class="brand">夜貓子 NIGHT OWL</div>
+    <div class="ring"></div>
+    <div class="hint">正在載入夜間探索地圖…</div>
+  </div>
+
+  <div id="pwa-install-banner" role="region" aria-label="安裝夜貓子引導">
+    <img src="icons/Icon-192.png" alt="夜貓子" />
+    <div class="pwa-copy">
+      <div class="pwa-title" id="pwa-title">加入主畫面 · 變身原生 App</div>
+      <div class="pwa-desc" id="pwa-desc">點底部「分享」→「加入主畫面」，全螢幕免審核即開即用</div>
+    </div>
+    <button id="pwa-install-action" type="button">立即安裝</button>
+    <button id="pwa-install-close" type="button" aria-label="關閉">×</button>
+  </div>
+
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('night-owl-splash');
+      if (splash) {
+        splash.style.opacity = '0';
+        setTimeout(function () { splash.remove(); }, 320);
+      }
+    });
+
+    (function () {
+      var dismissedKey = 'night_owl_pwa_banner_dismissed_v1';
+      var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone || localStorage.getItem(dismissedKey) === '1') return;
+
+      var banner = document.getElementById('pwa-install-banner');
+      var titleEl = document.getElementById('pwa-title');
+      var descEl = document.getElementById('pwa-desc');
+      var actionBtn = document.getElementById('pwa-install-action');
+      var closeBtn = document.getElementById('pwa-install-close');
+      var ua = navigator.userAgent || '';
+      var isWeChat = /MicroMessenger/i.test(ua);
+      var isIOS = /iPhone|iPad|iPod/i.test(ua);
+      var deferredPrompt = null;
+
+      closeBtn.addEventListener('click', function () {
+        banner.style.display = 'none';
+        localStorage.setItem(dismissedKey, '1');
+      });
+
+      if (isWeChat) {
+        banner.classList.add('wechat-top');
+        titleEl.textContent = '微信內開啟提示 ↗';
+        descEl.textContent = '請點右上角「⋯」→ 選擇「在瀏覽器打開」，即可全螢幕使用並加入主畫面';
+        banner.style.display = 'flex';
+        return;
+      }
+
+      if (isIOS) {
+        titleEl.textContent = '將「夜貓子」加入主畫面';
+        descEl.textContent = '點 Safari 底部「分享」圖示 →「加入主畫面」，享受全螢幕原生體驗';
+        banner.style.display = 'flex';
+        return;
+      }
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        titleEl.textContent = '安裝夜貓子桌面版';
+        descEl.textContent = '一鍵安裝至手機桌面，免商店、秒開 54 城夜場與今晚組局';
+        actionBtn.style.display = 'inline-block';
+        banner.style.display = 'flex';
+      });
+
+      actionBtn.addEventListener('click', function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function () {
+          deferredPrompt = null;
+          banner.style.display = 'none';
+        });
+      });
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
